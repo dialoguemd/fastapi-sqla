@@ -2,6 +2,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+import anyio
 import structlog
 from fastapi import Depends, Request, Response
 from fastapi.responses import PlainTextResponse
@@ -27,6 +28,7 @@ logger = structlog.get_logger(__name__)
 
 _ASYNC_REQUEST_SESSION_KEY = "fastapi_sqla_async_session"
 _async_session_factories: dict[str, sessionmaker] = {}
+_CLOSE_TIMEOUT_SECONDS = 10
 
 
 def new_async_engine(
@@ -105,7 +107,12 @@ async def open_session(
             raise
 
     finally:
-        await session.close()
+        # Shielded: in a cancelled anyio scope, as when a client disconnects, an
+        # unshielded close() is cancelled at its first await and the connection never
+        # returns to the pool. close() also rolls back what the cancellation left open.
+        # Bounded, so an unresponsive database cannot hold up shutdown indefinitely.
+        with anyio.move_on_after(_CLOSE_TIMEOUT_SECONDS, shield=True):
+            await session.close()
 
 
 class AsyncSessionMiddleware:

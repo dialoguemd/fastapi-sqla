@@ -164,3 +164,34 @@ async def test_open_async_session_raises_unknown_key(async_startup):
             pass
 
     assert "No async session with key" in raise_info.value.args[0]
+
+
+@mark.sqlalchemy("1.4")
+@mark.require_asyncpg
+@mark.dont_patch_engines
+async def test_open_async_session_returns_connection_to_pool_when_cancelled(
+    async_sqlalchemy_url,
+):
+    import anyio
+    from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+    from sqlalchemy.orm import sessionmaker
+
+    from fastapi_sqla.async_sqla import _async_session_factories, open_session
+
+    engine = create_async_engine(async_sqlalchemy_url)
+    _async_session_factories["cancelled"] = sessionmaker(
+        bind=engine, class_=AsyncSession
+    )
+    try:
+        # anyio cancels every await in a cancelled scope, the cleanup's included,
+        # as Starlette does when a client disconnects mid-request.
+        with anyio.move_on_after(0.05) as scope:
+            async with open_session("cancelled") as session:
+                await session.execute(text("select 1"))
+                await anyio.sleep(1)
+
+        assert scope.cancelled_caught
+        assert engine.pool.checkedout() == 0
+    finally:
+        del _async_session_factories["cancelled"]
+        await engine.dispose()
