@@ -182,6 +182,8 @@ async def test_open_async_session_returns_connection_to_pool_when_cancelled(
     _async_session_factories["cancelled"] = sessionmaker(
         bind=engine, class_=AsyncSession
     )
+    cancelled_caught = None
+    num_checkedout = None
     try:
         # anyio cancels every await in a cancelled scope, the cleanup's included,
         # as Starlette does when a client disconnects mid-request.
@@ -190,8 +192,11 @@ async def test_open_async_session_returns_connection_to_pool_when_cancelled(
                 await session.execute(text("select 1"))
                 await anyio.sleep(1)
 
-        assert scope.cancelled_caught
-        assert engine.pool.checkedout() == 0
+        cancelled_caught = scope.cancelled_caught
+        num_checkedout = engine.pool.checkedout()
     finally:
         del _async_session_factories["cancelled"]
         await engine.dispose()
+
+    assert cancelled_caught
+    assert num_checkedout == 0
