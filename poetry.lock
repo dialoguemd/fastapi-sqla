@@ -1833,4 +1833,4 @@ sqlmodel = ["sqlmodel"]
 [metadata]
 lock-version = "2.0"
 python-versions = ">=3.10,<3.14"
-content-hash = "955e8eb981df29f12c684f0698bbca8dc405e5106901a539633fe6c0b2bd0b68"
+content-hash = "7d901228fbfdef4788b16619e8a6bc81d8e05c9aa1b30150639ffad2ec4474e1"
