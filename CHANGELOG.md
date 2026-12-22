@@ -1,6 +1,15 @@
 # CHANGELOG
 
 
+## v4.0.4 (2026-12-22)
+
+### Bug Fixes
+
+- **deps**: Update dependency fastapi to >=0.95.1,<0.169
+  ([#472](https://github.com/dialoguemd/fastapi-sqla/pull/472),
+  [`6ae4289`](https://github.com/dialoguemd/fastapi-sqla/commit/6ae4289ceb1d90972ea5cef9788ae5a01b9e2ea1))
+
+
 ## v4.0.3 (2026-12-14)
 
 ### Bug Fixes
