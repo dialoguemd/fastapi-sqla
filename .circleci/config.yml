@@ -1,10 +1,10 @@
 version: 2.1
 
 orbs:
-  base: dialogue/base@1.26.2
-  release: dialogue/release@2.31.0
-  python: dialogue/python@3.30.0
-  utils: dialogue/utils@3.22.2
+  base: dialogue/base@1.33.0
+  release: dialogue/release@2.37.0
+  python: dialogue/python@3.49.0
+  utils: dialogue/utils@3.29.0
   codecov: codecov/codecov@6.1.0
 
 aliases:
